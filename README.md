@@ -33,11 +33,11 @@ The system includes an evaluation module benchmarked against domain expert annot
 
 The project follows a modular architecture where each component handles a specific stage of the data pipeline:
 
-- `program/main.py` – the main orchestration script managing data ingestion, detection, evaluation, and simulation.
-- `program/db_manager.py` – `InfluxDBManager` class handling database connections, time-series writes, and queries.
-- `program/preprocessor.py` – `DataPreprocessor` class responsible for calculating daily returns and constructing sliding windows.
-- `program/detectors/` – implementations of the **Z-score**, **IQR**, **LOF**, and **DBSCAN** anomaly detectors.
-- `program/evaluation.py` – module calculating confusion matrices, quality metrics, and running buy/sell trading simulations.
+- `program/newmain.py` – the main orchestration script managing data ingestion, detection, evaluation, and simulation.
+- `program/influx/db_manager.py` – `InfluxDBManager` class handling database connections, time-series writes, and queries.
+- `program/preprocesing/preprocessor.py` – `DataPreprocessor` class responsible for calculating daily returns and constructing sliding windows.
+- `program/rules/` – implementations of the **Z-score**, **IQR**, **LOF**, and **DBSCAN** anomaly detectors.
+- `program/confiusionmatrix.py` and`program/simulation/simulation.py` – module calculating confusion matrices, quality metrics, and running buy/sell trading simulations.
 - `.env` – (untracked in repository) configuration file storing InfluxDB credentials.
 - `requirements.txt` – list of required Python packages (`pandas`, `numpy`, `scikit-learn`, `yfinance`, `influxdb-client`, `matplotlib`, etc.).
 
@@ -80,5 +80,5 @@ The project follows a modular architecture where each component handles a specif
 
 5. Run the application:
    ```bash
-   python3.11 program/main.py
+   python3.11 program/newmain.py
    ```
