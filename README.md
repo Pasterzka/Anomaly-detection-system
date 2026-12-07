@@ -33,11 +33,16 @@ The system includes an evaluation module benchmarked against domain expert annot
 
 The project follows a modular architecture where each component handles a specific stage of the data pipeline:
 
-- `program/main.py` – the main orchestration script managing data ingestion, detection, evaluation, and simulation.
-- `program/db_manager.py` – `InfluxDBManager` class handling database connections, time-series writes, and queries.
-- `program/preprocessor.py` – `DataPreprocessor` class responsible for calculating daily returns and constructing sliding windows.
-- `program/detectors/` – implementations of the **Z-score**, **IQR**, **LOF**, and **DBSCAN** anomaly detectors.
-- `program/evaluation.py` – module calculating confusion matrices, quality metrics, and running buy/sell trading simulations.
+- `program/newmain.py` – main file where all program analisis is made, function create file with all flagged anomaliess and amother file with data for analitic for flag anomalies
+- `program/influxDB/db_manager.py` – `InfluxDBManager` class handling database connections, time-series writes, and queries.
+- `program/preprocessing/preprocessor.py` – `DataPreprocessor` class responsible for calculating daily returns and interpolation and another technical indictors.
+- `program/rules/` – implementations of the **Z-score**, **IQR**, **LOF**, and **DBSCAN** anomaly detectors.
+- `program/confiusionmatrix.py` – module give information about confiusion matrix base on anomalyy detected by all algoritms and expert.
+- `program/expertanomalymain.py` - a file that generates a chart for an analyst, used to identify anomalies
+- `program/stockmain.py` - displaying a valuable instrument at the right time.
+- `program/dbscanmain.py` `program/lofmain.py`, `program/statisticmain.py` - files used for customizing anomaly detection methods.
+- `program/simluation/simulation.py` - a class used for conducting simulations on specified anomalies.
+- `program/simulationmain.py` - a function used to perform buy/sell simulations  from `program/simluation/simulation.py`  based on anomalies detected via DBSCAN LOF IQR Z-SCORE.
 - `.env` – (untracked in repository) configuration file storing InfluxDB credentials.
 - `requirements.txt` – list of required Python packages (`pandas`, `numpy`, `scikit-learn`, `yfinance`, `influxdb-client`, `matplotlib`, etc.).
 
