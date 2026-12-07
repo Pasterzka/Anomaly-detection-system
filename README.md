@@ -20,15 +20,6 @@ The system includes an evaluation module benchmarked against domain expert annot
 
 ---
 
-## Key Findings
-
-- **No Single Universal Algorithm:** None of the evaluated methods proved universally superior across all categories, though **Z-score** delivered the most balanced overall performance.
-- **Point Anomalies:** **DBSCAN** achieved the highest *Accuracy*, whereas **IQR** obtained the highest *F1-score*.
-- **Collective (Group) Anomalies:** **Z-score** achieved the best *F1-score*.
-- **Trading Simulations & Sensitivity:** Context-aware statistical methods yielded the highest rate of return in buy/sell simulations, while **LOF** exhibited the lowest sensitivity, detecting the fewest anomalies.
-
----
-
 ## Project Structure
 
 The project follows a modular architecture where each component handles a specific stage of the data pipeline:
@@ -75,15 +66,16 @@ The project follows a modular architecture where each component handles a specif
    brew services start influxdb@2
    ```
 
-4. Create a `.env` file in the root directory and configure your InfluxDB instance credentials:
+4. Create a `.env` file in the root directory and configure your InfluxDB instance credentials (get your token on `http://localhost:8086`):
    ```env
-   INFLUXDB_URL=http://localhost:8086
    INFLUXDB_TOKEN=your_generated_token
-   INFLUXDB_ORG=your_organization
-   INFLUXDB_BUCKET=stock_data
    ```
 
-5. Run the application:
+5. Run the application on many difrent tasks:
    ```bash
-   python3.11 program/main.py
+   python3 program/newmain.py
+   
+   python3 rogram/confiusionmatrix.py
+   
+   python3 program/stockmain.py
    ```
