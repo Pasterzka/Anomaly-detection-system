@@ -15,21 +15,21 @@ class newContextualAnomalyDetector:
 
         # check trend
         is_uptrend = context_series.diff().shift(1) > 0
-        explanations = pd.Series("", index=series.index)
+        explanations = pd.Series("", index=return_series.index)
 
         if self.method == '3sigma':
-            roling_mean = series.rolling(window=self.window_size).mean().shift(1)
-            roling_std = series.rolling(window=self.window_size).std().shift(1)
+            roling_mean = return_series.rolling(window=self.window_size).mean().shift(1)
+            roling_std = return_series.rolling(window=self.window_size).std().shift(1)
         
         elif self.method == 'iqr':
-            q1 = series.rolling(window=self.window_size).quantile(0.25).shift(1)
-            q3 = series.rolling(window=self.window_size).quantile(0.75).shift(1)
+            q1 = return_series.rolling(window=self.window_size).quantile(0.25).shift(1)
+            q3 = return_series.rolling(window=self.window_size).quantile(0.75).shift(1)
         
             iqr = q3 - q1
 
         # add multiplier to index
-        multiplier_lower = pd.Series(self.multiplier, index=series.index)
-        multiplier_upper = pd.Series(self.multiplier, index=series.index)
+        multiplier_lower = pd.Series(self.multiplier, index=return_series.index)
+        multiplier_upper = pd.Series(self.multiplier, index=return_series.index)
 
         # if trend is up, lower the lower bound and upper the upper bound
         multiplier_lower[is_uptrend] = self.multiplier * self.strict_factor_lower
@@ -47,10 +47,10 @@ class newContextualAnomalyDetector:
             lower_bound = q1 - (multiplier_lower * iqr)
             upper_bound = q3 + (multiplier_upper * iqr)
 
-        anomalies_flag = (series > upper_bound) | (series < lower_bound)
+        anomalies_flag = (return_series > upper_bound) | (return_series < lower_bound)
 
-        above_bound = series > upper_bound
-        below_bound = series < lower_bound
+        above_bound = return_series > upper_bound
+        below_bound = return_series < lower_bound
 
         mask1 = below_bound & is_uptrend
         explanations[mask1] = "Return value is below anomaly threshold during an uptrend."

@@ -116,9 +116,8 @@ class LOFContextualAnomalyDetector:
         X = StandardScaler().fit_transform(context.values)
 
         # Inicjalization
-        clf = LocalOutlierFactor(n_neighbors=self.neighbours, contamination=self.contamination, novelty=True)
-        clf.fit(X)
-        y_pred = clf.predict(X)
+        clf = LocalOutlierFactor(n_neighbors=self.neighbours, contamination=self.contamination)
+        y_pred = clf.fit_predict(X)
 
         X_scores = clf.negative_outlier_factor_
 
@@ -136,19 +135,29 @@ class LOFContextualAnomalyDetector:
         if anomalies_num > 0:
             # Build SHAP explain
             background = shap.sample(X, min(100, len(X)))
-            explainer = shap.KernelExplainer(clf.decision_function, background)
-            
-            # Calculate only points of anomaly
-            anomalous_data = X[y_pred == -1]
-            shap_values = explainer.shap_values(anomalous_data)
-            
-            anomaly_indices = context.dropna().index[y_pred == -1]
+            anomaly_positions = np.where(y_pred == -1)[0]
+            anomaly_indices = context.index[anomaly_positions]
 
-            # Whot has more impact on a result
-            for i, idx in enumerate(anomaly_indices):
-                top_feature_idx = np.argmax(np.abs(shap_values[i]))
+            for pos, idx in zip(anomaly_positions, anomaly_indices):
+                def lof_scoring_fn(samples, target_pos=pos):
+                    scores = np.empty(len(samples))
+                    for j, sample in enumerate(samples):
+                        X_temp = X.copy()
+                        X_temp[target_pos] = sample
+                        temp_clf = LocalOutlierFactor(
+                            n_neighbors=self.neighbours,
+                            contamination=self.contamination
+                        )
+                        temp_clf.fit(X_temp)
+                        scores[j] = temp_clf.negative_outlier_factor_[target_pos]
+                    return scores
+                
+                explainer = shap.KernelExplainer(lof_scoring_fn, background)
+                shap_values = explainer.shap_values(X[pos:pos + 1], silent=True)[0]
+
+                top_feature_idx = np.argmax(np.abs(shap_values))
                 top_feature_name = context.columns[top_feature_idx]
-                score = X_scores[y_pred == -1][i]
+                score = X_scores[pos]
                 
                 explanations.loc[idx] = f"Key anomaly driver: {top_feature_name}. (LOF Score: {score:.2f})"
 
