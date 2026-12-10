@@ -1,0 +1,11 @@
+influxdb-client 
+python-dotenv
+yfinance
+pandas
+scikit-learn
+numpy
+matplotlib
+tensorflow
+plotly
+openpyxl
+shap
