@@ -102,3 +102,61 @@ class InfluxDBManager:
         df.sort_index(inplace=True)
 
         return df
+
+    def downloadAndStoreDataByDate(self, stock, start_date="2026-01-15", end_date="2026-10-31", interval="1d"):
+        print(f"[INFO] Downloading data for {stock} ({start_date} to {end_date})...")
+        ticker_obj = yf.Ticker(stock)
+        data = ticker_obj.history(start=start_date, end=end_date, interval=interval)
+        data.index = data.index.tz_localize(None)
+
+        if data.empty:
+            sys.exit(f"[ERROR] No data found for {stock} in range {start_date} - {end_date}.")
+
+        print(f"[INFO] Data downloaded from yfinance: from {data.index.min().date()} to {data.index.max().date()}")
+        print(f"[SUCCESS] Data for {stock} downloaded. Importing to InfluxDB...")
+
+        points = []
+        for index, row in data.iterrows():
+            point = (
+                influxdb_client.Point(self.bucket)
+                .tag("stock", stock)
+                .field("open", float(row["Open"]))
+                .field("high", float(row["High"]))
+                .field("low", float(row["Low"]))
+                .field("close", float(row["Close"]))
+                .field("volume", float(row["Volume"]))
+                .time(index)
+            )
+            points.append(point)
+
+        self.write_api.write(bucket=self.bucket, org=self.org, record=points)
+        print(f"[SUCCESS] Imported {len(points)} records to database.")
+
+    def newFeatchStockDatabyDate(self, stock, start_date="2026-01-15", end_date="2026-10-31"):
+        print(f"[INFO] Fetching data frame for {stock} from InfluxDB ({start_date} to {end_date})...")
+
+        query = f'''
+        from(bucket: "{self.bucket}")
+        |> range(start: {start_date}T00:00:00Z, stop: {end_date}T00:00:00Z)
+        |> filter(fn: (r) => r["_measurement"] == "{self.bucket}")
+        |> filter(fn: (r) => r["stock"] == "{stock}")
+        |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")
+        |> keep(columns: ["_time", "open", "high", "low", "close", "volume"])
+        '''
+
+        df = self.query_api.query_data_frame(query)
+
+        if isinstance(df, list):
+            df = pd.concat(df, ignore_index=True) if df else pd.DataFrame()
+
+        if df.empty:
+            return pd.DataFrame()
+
+        print(f"[SUCCESS] Data frame for {stock} fetched successfully.")
+        df = df.drop(columns=['result', 'table'], errors='ignore')
+        df.rename(columns={'_time': 'Date'}, inplace=True)
+        df['Date'] = pd.to_datetime(df['Date']).dt.tz_localize(None)
+        df.set_index('Date', inplace=True)
+        df.sort_index(inplace=True)
+
+        return df

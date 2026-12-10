@@ -27,12 +27,21 @@ def main():
     EPS = 0.2
     SAMPLE = 15
 
+    START_DATE = "2026-01-15"
+    END_DATE = "2026-10-31"
+    FORCE_DOWNLOAD = False
+
     anomalies_filename = "intel_labeling_dataset.csv"
     data_filename= "intel_data.csv"
 
     # Connect to influxDB
     db_manager = InfluxDBManager()
     # db_manager.downloadAndStoreData(STOCK, period="200d")
+    # if FORCE_DOWNLOAD:
+    #     db_manager.downloadAndStoreDataByDate(STOCK, start_date=START_DATE, end_date=END_DATE)
+
+    # data_frame = db_manager.newFeatchStockDatabyDate(STOCK, start_date=START_DATE, end_date=END_DATE)
+    
     data_frame = db_manager.newFeatchStockData(STOCK, start_range="-250")
 
     # Data preprocesing

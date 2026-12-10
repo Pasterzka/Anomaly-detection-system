@@ -71,11 +71,36 @@ The project follows a modular architecture where each component handles a specif
    INFLUXDB_TOKEN=your_generated_token
    ```
 
-5. Run the application on many difrent tasks:
+5. An example of using the program to replicate a study.
+   
+   The study was conducted using data collected for the period from January 15, 2026, to October 30, 2026. For this reason, functions were added to the `influxDb` class to retrieve data based on a specific date, and these were then incorporated into the `newFetchStockDataByDate` and `downloadAndStoreDataByDate` programs. First, to view the results of detected anomalies, you need to use:
    ```bash
    python3 program/newmain.py
-   
-   python3 rogram/confiusionmatrix.py
-   
-   python3 program/stockmain.py
+   ```
+   Once detection has been performed, two files are automatically created: `intel_labeling_dataset.csv`, which stores data on detected anomalies, and `intel_data.csv`, which contains data required by an analyst for anomaly detection.
+
+   Next, a plot is generated using `print_data.py`. 
+   ```bash
+   python3 print_data.py
+   ```
+   Based on this plot, an analyst identifies the locations of anomalies and saves them to the file `intel_expert_labeling_dataset.csv`.
+
+   Once an anomaly has been detected by an analyst, we can use:
+   ```bash
+   python3 confiusionmatrix.py
+   ```
+   This program will generate a confusion matrix for anomalies, using the `intel_labeling_dataset.csv` file in relation to the `intel_expert_labeling_dataset.csv` file. All results will be saved to the `evaluation_metrics.csv` file.
+
+   Additionally, to conduct buy/sell simulations based on anomalies detected in the `intel_labeling_dataset.csv` file, the following was used:
+   ```bash
+   python3 program/simulationmain.py
+   ```
+
+   Adapting algorithms involves using programs:
+   ```bash
+   python3 program/dbscanmain.py
+
+   python3 program/lofmain.py
+
+   python3 program/statistican.py
    ```
